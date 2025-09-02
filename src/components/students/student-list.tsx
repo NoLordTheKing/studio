@@ -4,12 +4,14 @@ import type { Student } from "@/lib/data";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "../ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 type StudentListProps = {
   students: Student[];
+  onDelete: (studentId: string) => void;
 };
 
-export function StudentList({ students }: StudentListProps) {
+export function StudentList({ students, onDelete }: StudentListProps) {
   return (
     <Card>
       <CardHeader>
@@ -33,7 +35,15 @@ export function StudentList({ students }: StudentListProps) {
             {students.map((student) => (
               <TableRow key={student.id}>
                 <TableCell className="font-medium">{student.studentId}</TableCell>
-                <TableCell>{student.name}</TableCell>
+                <TableCell>
+                    <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8">
+                            <AvatarImage src={student.avatar} alt={student.name} />
+                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        {student.name}
+                    </div>
+                </TableCell>
                 <TableCell>{student.email}</TableCell>
                 <TableCell>{student.class}</TableCell>
                 <TableCell>
@@ -47,7 +57,7 @@ export function StudentList({ students }: StudentListProps) {
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       <DropdownMenuItem>Edit</DropdownMenuItem>
-                      <DropdownMenuItem>Delete</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => onDelete(student.id)}>Delete</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>

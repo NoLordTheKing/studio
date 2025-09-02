@@ -23,6 +23,7 @@ const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   email: z.string().email({ message: "Invalid email address." }),
   class: z.string().min(1, { message: "Class is required." }),
+  avatar: z.any().optional(),
 })
 
 export function StudentForm() {
@@ -34,6 +35,7 @@ export function StudentForm() {
       name: "",
       email: "",
       class: "",
+      avatar: null,
     },
   })
 
@@ -103,6 +105,19 @@ export function StudentForm() {
                   <FormLabel>Class</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g. 10A" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="avatar"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Photo</FormLabel>
+                  <FormControl>
+                    <Input type="file" accept="image/*" onChange={(e) => field.onChange(e.target.files?.[0])} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

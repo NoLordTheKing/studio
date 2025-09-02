@@ -11,9 +11,16 @@ import { useState } from "react";
 type UploadRecordsModalProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  title?: string;
+  description?: string;
 };
 
-export function UploadRecordsModal({ isOpen, onOpenChange }: UploadRecordsModalProps) {
+export function UploadRecordsModal({ 
+    isOpen, 
+    onOpenChange, 
+    title = "Import Attendance Records", 
+    description= "Upload a CSV file with historical attendance data. Make sure it follows the required format." 
+}: UploadRecordsModalProps) {
   const [file, setFile] = useState<File | null>(null);
   const { toast } = useToast();
 
@@ -45,9 +52,9 @@ export function UploadRecordsModal({ isOpen, onOpenChange }: UploadRecordsModalP
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Import Attendance Records</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            Upload a CSV file with historical attendance data. Make sure it follows the required format.
+            {description}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">

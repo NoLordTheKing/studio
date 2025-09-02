@@ -13,14 +13,15 @@ export type Student = {
   name: string;
   email: string;
   class: string;
+  avatar: string;
 };
 
 export const students: Student[] = [
-    { id: '1', studentId: 'STU001', name: 'Liam Johnson', email: 'liam.j@example.com', class: '10A' },
-    { id: '2', studentId: 'STU002', name: 'Olivia Smith', email: 'olivia.s@example.com', class: '10B' },
-    { id: '3', studentId: 'STU003', name: 'Noah Williams', email: 'noah.w@example.com', class: '10A' },
-    { id: '4', studentId: 'STU004', name: 'Emma Brown', email: 'emma.b@example.com', class: '11C' },
-    { id: '5', studentId: 'STU005', name: 'Ava Jones', email: 'ava.j@example.com', class: '11A' },
+    { id: '1', studentId: 'STU001', name: 'Liam Johnson', email: 'liam.j@example.com', class: '10A', avatar: 'https://picsum.photos/100/100' },
+    { id: '2', studentId: 'STU002', name: 'Olivia Smith', email: 'olivia.s@example.com', class: '10B', avatar: 'https://picsum.photos/101/101' },
+    { id: '3', studentId: 'STU003', name: 'Noah Williams', email: 'noah.w@example.com', class: '10A', avatar: 'https://picsum.photos/102/102' },
+    { id: '4', studentId: 'STU004', name: 'Emma Brown', email: 'emma.b@example.com', class: '11C', avatar: 'https://picsum.photos/103/103' },
+    { id: '5', studentId: 'STU005', name: 'Ava Jones', email: 'ava.j@example.com', class: '11A', avatar: 'https://picsum.photos/104/104' },
 ];
 
 export const attendanceRecords: AttendanceRecord[] = [

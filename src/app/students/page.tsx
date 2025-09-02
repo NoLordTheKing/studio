@@ -1,9 +1,22 @@
+"use client";
+
 import { StudentForm } from "@/components/students/student-form";
 import { StudentList } from "@/components/students/student-list";
 import { UserNav } from "@/components/user-nav";
-import { students } from "@/lib/data";
+import { students as initialStudents, type Student } from "@/lib/data";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Upload } from "lucide-react";
+import { UploadRecordsModal } from "@/components/modals/upload-records-modal";
 
 export default function StudentsPage() {
+  const [students, setStudents] = useState<Student[]>(initialStudents);
+  const [isUploadModalOpen, setUploadModalOpen] = useState(false);
+
+  const handleDeleteStudent = (studentId: string) => {
+    setStudents(students.filter(s => s.id !== studentId));
+  };
+
   return (
     <div className="flex min-h-screen w-full flex-col">
       <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 backdrop-blur-sm px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
@@ -12,6 +25,10 @@ export default function StudentsPage() {
           <p className="text-sm text-muted-foreground">Manage student information.</p>
         </div>
         <div className="flex items-center gap-2 ml-auto">
+           <Button variant="outline" onClick={() => setUploadModalOpen(true)}>
+            <Upload className="mr-2 h-4 w-4" />
+            Import Students
+          </Button>
           <UserNav />
         </div>
       </header>
@@ -21,10 +38,11 @@ export default function StudentsPage() {
             <StudentForm />
           </div>
           <div className="lg:col-span-2">
-            <StudentList students={students} />
+            <StudentList students={students} onDelete={handleDeleteStudent} />
           </div>
         </div>
       </main>
+      <UploadRecordsModal isOpen={isUploadModalOpen} onOpenChange={setUploadModalOpen} title="Import Student Details" description="Upload a CSV file with student data. Make sure it includes columns for photo URLs." />
     </div>
   )
 }
