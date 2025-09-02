@@ -1,5 +1,4 @@
 import { AppLogo } from '@/components/app-logo';
-import { DashboardContent } from '@/components/dashboard/dashboard-content';
 import {
   Sidebar,
   SidebarContent,
@@ -12,7 +11,11 @@ import {
 } from '@/components/ui/sidebar';
 import { History, LayoutDashboard, QrCode, Settings, Users } from 'lucide-react';
 
-export default function Home() {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <SidebarProvider>
       <Sidebar>
@@ -22,13 +25,13 @@ export default function Home() {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton href="#" isActive tooltip="Dashboard">
+              <SidebarMenuButton href="/dashboard" tooltip="Dashboard">
                 <LayoutDashboard />
                 Dashboard
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton href="#" tooltip="Students">
+              <SidebarMenuButton href="/students" tooltip="Students" isActive>
                 <Users />
                 Students
               </SidebarMenuButton>
@@ -55,7 +58,7 @@ export default function Home() {
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <DashboardContent />
+        {children}
       </SidebarInset>
     </SidebarProvider>
   );

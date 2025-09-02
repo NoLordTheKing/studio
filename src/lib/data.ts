@@ -7,6 +7,22 @@ export type AttendanceRecord = {
   method: 'Facial' | 'QR Code' | 'Manual';
 };
 
+export type Student = {
+  id: string;
+  studentId: string;
+  name: string;
+  email: string;
+  class: string;
+};
+
+export const students: Student[] = [
+    { id: '1', studentId: 'STU001', name: 'Liam Johnson', email: 'liam.j@example.com', class: '10A' },
+    { id: '2', studentId: 'STU002', name: 'Olivia Smith', email: 'olivia.s@example.com', class: '10B' },
+    { id: '3', studentId: 'STU003', name: 'Noah Williams', email: 'noah.w@example.com', class: '10A' },
+    { id: '4', studentId: 'STU004', name: 'Emma Brown', email: 'emma.b@example.com', class: '11C' },
+    { id: '5', studentId: 'STU005', name: 'Ava Jones', email: 'ava.j@example.com', class: '11A' },
+];
+
 export const attendanceRecords: AttendanceRecord[] = [
   { id: '1', name: 'Liam Johnson', date: '2024-07-22', status: 'Present', checkInTime: '09:02 AM', method: 'Facial' },
   { id: '2', name: 'Olivia Smith', date: '2024-07-22', status: 'Present', checkInTime: '09:05 AM', method: 'QR Code' },
