@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Camera, CameraOff, CheckCircle, Loader2, MapPin, RefreshCw, XCircle } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 
 type FacialRecognitionModalProps = {
   isOpen: boolean;
@@ -26,8 +27,7 @@ export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecogniti
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
 
-  const [isCameraLoading, setCameraLoading] = useState(true);
-  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState(true);
   const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
   const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -36,22 +36,39 @@ export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecogniti
   const [geoFenceSettings, setGeoFenceSettings] = useState(defaultSettings);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (isOpen && typeof window !== 'undefined') {
         const savedSettings = localStorage.getItem("geoFenceSettings");
         if (savedSettings) {
             try {
                 setGeoFenceSettings(JSON.parse(savedSettings));
             } catch (e) {
-                // Ignore parsing errors
+                console.error("Failed to parse geoFenceSettings from localStorage", e);
+                setGeoFenceSettings(defaultSettings);
             }
+        } else {
+            setGeoFenceSettings(defaultSettings);
         }
     }
   }, [isOpen]);
 
   useEffect(() => {
+    const getCameraPermission = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({video: true});
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+      }
+    };
+
     if (isOpen) {
       resetState();
-      startCamera();
+      getCameraPermission();
       getLocation();
     } else {
       stopCamera();
@@ -61,8 +78,6 @@ export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecogniti
   }, [isOpen]);
 
   const resetState = () => {
-    setCameraLoading(true);
-    setCameraError(null);
     setImageDataUrl(null);
     setLocation(null);
     setIsSubmitting(false);
@@ -70,23 +85,11 @@ export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecogniti
     setSubmissionMessage("");
   }
 
-  const startCamera = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-      setCameraLoading(false);
-    } catch (err) {
-      setCameraError("Camera access denied. Please enable camera permissions in your browser settings.");
-      setCameraLoading(false);
-    }
-  };
-
   const stopCamera = () => {
     if (videoRef.current && videoRef.current.srcObject) {
       const stream = videoRef.current.srcObject as MediaStream;
       stream.getTracks().forEach((track) => track.stop());
+      videoRef.current.srcObject = null;
     }
   };
 
@@ -180,12 +183,24 @@ export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecogniti
             <Image src={imageDataUrl} alt="Captured" layout="fill" objectFit="cover" />
           ) : (
             <>
-              <video ref={videoRef} autoPlay playsInline className="h-full w-full object-cover" />
-              {isCameraLoading && <div className="absolute inset-0 flex items-center justify-center bg-black/50"><Loader2 className="h-8 w-8 animate-spin text-white" /></div>}
-              {cameraError && <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 p-4 text-center text-white"><CameraOff className="h-8 w-8 mb-2" /><p>{cameraError}</p></div>}
+              <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
+              { !hasCameraPermission &&
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 p-4 text-center text-white">
+                  <CameraOff className="h-8 w-8 mb-2" />
+                  <p>Camera access denied. Please enable camera permissions in your browser settings.</p>
+                </div>
+              }
             </>
           )}
         </div>
+        {!hasCameraPermission && (
+          <Alert variant="destructive">
+            <AlertTitle>Camera Access Required</AlertTitle>
+            <AlertDescription>
+              Please allow camera access to use this feature.
+            </AlertDescription>
+          </Alert>
+        )}
         <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
           <MapPin className="h-4 w-4" />
           {location ? `Location acquired: ${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}` : "Acquiring location..."}
@@ -199,7 +214,7 @@ export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecogniti
               </Button>
             </>
           ) : (
-            <Button onClick={handleCapture} disabled={isCameraLoading || !!cameraError} className="w-full">
+            <Button onClick={handleCapture} disabled={!hasCameraPermission} className="w-full">
               <Camera className="mr-2" /> Capture Photo
             </Button>
           )}
