@@ -28,6 +28,13 @@ export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecogniti
   const [submissionStatus, setSubmissionStatus] = useState<SubmissionStatus>("idle");
   const [submissionMessage, setSubmissionMessage] = useState("");
 
+  // In a real app, these would come from a settings store/API
+  const [geoFenceSettings] = useState({
+    latitude: 37.7749,
+    longitude: -122.4194,
+    radius: 100, // Increased for easier testing
+  });
+
   useEffect(() => {
     if (isOpen) {
       resetState();
@@ -36,6 +43,7 @@ export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecogniti
     } else {
       stopCamera();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     return () => stopCamera();
   }, [isOpen]);
 
@@ -117,6 +125,9 @@ export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecogniti
         photoDataUri: imageDataUrl,
         latitude: location.latitude,
         longitude: location.longitude,
+        geoFenceLatitude: geoFenceSettings.latitude,
+        geoFenceLongitude: geoFenceSettings.longitude,
+        geoFenceRadius: geoFenceSettings.radius,
       });
 
       if (result.attendanceMarked) {

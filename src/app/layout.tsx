@@ -67,7 +67,7 @@ export default function RootLayout({
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                    <SidebarMenuButton href="#" tooltip="Settings">
+                    <SidebarMenuButton href="/settings" tooltip="Settings">
                         <Settings />
                         Settings
                     </SidebarMenuButton>

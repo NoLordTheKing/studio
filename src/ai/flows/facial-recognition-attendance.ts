@@ -19,6 +19,9 @@ const MarkAttendanceWithFacialRecognitionInputSchema = z.object({
     ),
   latitude: z.number().describe('The latitude of the user.'),
   longitude: z.number().describe('The longitude of the user.'),
+  geoFenceLatitude: z.number().describe('The latitude of the center of the geo-fence.'),
+  geoFenceLongitude: z.number().describe('The longitude of the center of the geo-fence.'),
+  geoFenceRadius: z.number().describe('The radius of the geo-fence in meters.'),
 });
 export type MarkAttendanceWithFacialRecognitionInput = z.infer<typeof MarkAttendanceWithFacialRecognitionInputSchema>;
 
@@ -40,15 +43,16 @@ const prompt = ai.definePrompt({
 
 You will receive a photo of the user, their latitude, and their longitude.
 
-First, verify that the user is within the geo-fence. The geo-fence is defined as being within 10 meters of latitude 37.7749 and longitude -122.4194 (San Francisco).
+First, verify that the user is within the geo-fence. The geo-fence is a circle with a radius of {{{geoFenceRadius}}} meters centered at latitude {{{geoFenceLatitude}}} and longitude {{{geoFenceLongitude}}}.
 
 If the user is not within the geo-fence, return attendanceMarked as false and a message indicating that the user is not within the geo-fence.
 
 If the user is within the geo-fence, use facial recognition to verify the identity of the user in the photo. Return attendanceMarked as true if facial recognition can authenticate the identity.
 
 Photo: {{media url=photoDataUri}}
-Latitude: {{{latitude}}}
-Longitude: {{{longitude}}}`,
+User Latitude: {{{latitude}}}
+User Longitude: {{{longitude}}}
+`,
 });
 
 const markAttendanceWithFacialRecognitionFlow = ai.defineFlow(
