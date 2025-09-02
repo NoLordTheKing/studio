@@ -26,9 +26,15 @@ const formSchema = z.object({
   avatar: z.any().optional(),
 })
 
-export function StudentForm() {
+type StudentFormValues = z.infer<typeof formSchema>;
+
+type StudentFormProps = {
+  onAddStudent: (student: StudentFormValues) => void;
+};
+
+export function StudentForm({ onAddStudent }: StudentFormProps) {
   const { toast } = useToast();
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<StudentFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       studentId: "",
@@ -39,12 +45,11 @@ export function StudentForm() {
     },
   })
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values)
-    // In a real application, you would add the student to your database here.
+  function onSubmit(values: StudentFormValues) {
+    onAddStudent(values);
     toast({
       title: "Student Added",
-      description: `Successfully added ${values.name}. (This is a simulation)`,
+      description: `Successfully added ${values.name}.`,
     });
     form.reset();
   }
@@ -113,11 +118,11 @@ export function StudentForm() {
              <FormField
               control={form.control}
               name="avatar"
-              render={({ field }) => (
+              render={({ field: { onChange, value, ...rest } }) => (
                 <FormItem>
                   <FormLabel>Photo</FormLabel>
                   <FormControl>
-                    <Input type="file" accept="image/*" onChange={(e) => field.onChange(e.target.files?.[0])} />
+                    <Input type="file" accept="image/*" onChange={(e) => onChange(e.target.files?.[0])} {...rest} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

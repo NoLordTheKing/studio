@@ -13,6 +13,15 @@ export default function StudentsPage() {
   const [students, setStudents] = useState<Student[]>(initialStudents);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
 
+  const handleAddStudent = (newStudent: Omit<Student, 'id' | 'avatar'> & { avatar: File | null }) => {
+    const studentWithAvatar = {
+      ...newStudent,
+      id: (students.length + 1).toString(),
+      avatar: newStudent.avatar ? URL.createObjectURL(newStudent.avatar) : `https://picsum.photos/seed/${students.length + 1}/100`,
+    };
+    setStudents([studentWithAvatar, ...students]);
+  };
+
   const handleDeleteStudent = (studentId: string) => {
     setStudents(students.filter(s => s.id !== studentId));
   };
@@ -35,7 +44,7 @@ export default function StudentsPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="lg:col-span-1">
-            <StudentForm />
+            <StudentForm onAddStudent={handleAddStudent} />
           </div>
           <div className="lg:col-span-2">
             <StudentList students={students} onDelete={handleDeleteStudent} />
