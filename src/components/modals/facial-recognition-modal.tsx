@@ -32,7 +32,7 @@ export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecogniti
   const [geoFenceSettings] = useState({
     latitude: 37.7749,
     longitude: -122.4194,
-    radius: 100, // Increased for easier testing
+    radius: 100,
   });
 
   useEffect(() => {

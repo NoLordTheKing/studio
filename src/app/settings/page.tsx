@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,7 +24,7 @@ type SettingsFormValues = z.infer<typeof settingsSchema>;
 const initialSettings: SettingsFormValues = {
   latitude: 37.7749,
   longitude: -122.4194,
-  radius: 10,
+  radius: 100,
 };
 
 export default function SettingsPage() {
@@ -36,6 +36,10 @@ export default function SettingsPage() {
     defaultValues: settings,
   });
 
+  useEffect(() => {
+    form.reset(settings);
+  }, [settings, form]);
+
   const onSubmit = (values: SettingsFormValues) => {
     // In a real application, you would save these settings to a persistent store.
     setSettings(values); 
@@ -43,7 +47,6 @@ export default function SettingsPage() {
       title: "Settings Saved",
       description: "Your geo-fence settings have been updated successfully.",
     });
-    form.reset(values);
   };
 
   return (
