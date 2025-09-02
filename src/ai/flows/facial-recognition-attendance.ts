@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { haversineDistance } from '@/lib/haversine-distance';
 
 const MarkAttendanceWithFacialRecognitionInputSchema = z.object({
   photoDataUri: z
@@ -37,21 +38,16 @@ export async function markAttendanceWithFacialRecognition(input: MarkAttendanceW
 
 const prompt = ai.definePrompt({
   name: 'markAttendanceWithFacialRecognitionPrompt',
-  input: {schema: MarkAttendanceWithFacialRecognitionInputSchema},
+  input: {schema: z.object({ photoDataUri: z.string() })},
   output: {schema: MarkAttendanceWithFacialRecognitionOutputSchema},
-  prompt: `You are an AI attendance system that marks attendance based on facial recognition and geo-fencing.
+  prompt: `You are an AI attendance system that marks attendance based on facial recognition.
 
-You will receive a photo of the user, their latitude, and their longitude.
+You will receive a photo of the user. Use facial recognition to verify the identity of the user in the photo. 
 
-First, verify that the user is within the geo-fence. The geo-fence is a circle with a radius of {{{geoFenceRadius}}} meters centered at latitude {{{geoFenceLatitude}}} and longitude {{{geoFenceLongitude}}}.
-
-If the user is not within the geo-fence, return attendanceMarked as false and a message indicating that the user is not within the geo-fence.
-
-If the user is within the geo-fence, use facial recognition to verify the identity of the user in the photo. Return attendanceMarked as true if facial recognition can authenticate the identity.
+Return attendanceMarked as true if facial recognition can authenticate the identity.
+If you cannot, return attendanceMarked as false and provide a reason in the message.
 
 Photo: {{media url=photoDataUri}}
-User Latitude: {{{latitude}}}
-User Longitude: {{{longitude}}}
 `,
 });
 
@@ -61,8 +57,20 @@ const markAttendanceWithFacialRecognitionFlow = ai.defineFlow(
     inputSchema: MarkAttendanceWithFacialRecognitionInputSchema,
     outputSchema: MarkAttendanceWithFacialRecognitionOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
+  async (input) => {
+    const distance = haversineDistance(
+        { latitude: input.latitude, longitude: input.longitude },
+        { latitude: input.geoFenceLatitude, longitude: input.geoFenceLongitude }
+    );
+
+    if (distance > input.geoFenceRadius) {
+        return {
+            attendanceMarked: false,
+            message: 'User is not within the geo-fence.',
+        };
+    }
+    
+    const {output} = await prompt({ photoDataUri: input.photoDataUri });
     return output!;
   }
 );
