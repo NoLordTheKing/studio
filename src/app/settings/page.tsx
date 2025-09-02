@@ -20,16 +20,30 @@ const settingsSchema = z.object({
 
 type SettingsFormValues = z.infer<typeof settingsSchema>;
 
-// This would typically come from a database or a settings store.
-const initialSettings: SettingsFormValues = {
+const defaultSettings: SettingsFormValues = {
   latitude: 37.7749,
   longitude: -122.4194,
   radius: 100,
 };
 
+const getSettingsFromLocalStorage = (): SettingsFormValues => {
+    if (typeof window === 'undefined') {
+        return defaultSettings;
+    }
+    const savedSettings = localStorage.getItem("geoFenceSettings");
+    if (savedSettings) {
+        try {
+            return JSON.parse(savedSettings);
+        } catch (e) {
+            return defaultSettings;
+        }
+    }
+    return defaultSettings;
+};
+
 export default function SettingsPage() {
   const { toast } = useToast();
-  const [settings, setSettings] = useState(initialSettings);
+  const [settings, setSettings] = useState(getSettingsFromLocalStorage);
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsSchema),
@@ -37,11 +51,13 @@ export default function SettingsPage() {
   });
 
   useEffect(() => {
-    form.reset(settings);
-  }, [settings, form]);
+    const savedSettings = getSettingsFromLocalStorage();
+    setSettings(savedSettings);
+    form.reset(savedSettings);
+  }, [form]);
 
   const onSubmit = (values: SettingsFormValues) => {
-    // In a real application, you would save these settings to a persistent store.
+    localStorage.setItem("geoFenceSettings", JSON.stringify(values));
     setSettings(values); 
     toast({
       title: "Settings Saved",

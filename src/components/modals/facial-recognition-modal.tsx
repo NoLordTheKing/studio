@@ -15,6 +15,12 @@ type FacialRecognitionModalProps = {
 
 type SubmissionStatus = "idle" | "success" | "error";
 
+const defaultSettings = {
+  latitude: 37.7749,
+  longitude: -122.4194,
+  radius: 100,
+};
+
 export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecognitionModalProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -27,13 +33,20 @@ export function FacialRecognitionModal({ isOpen, onOpenChange }: FacialRecogniti
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionStatus, setSubmissionStatus] = useState<SubmissionStatus>("idle");
   const [submissionMessage, setSubmissionMessage] = useState("");
+  const [geoFenceSettings, setGeoFenceSettings] = useState(defaultSettings);
 
-  // In a real app, these would come from a settings store/API
-  const [geoFenceSettings] = useState({
-    latitude: 37.7749,
-    longitude: -122.4194,
-    radius: 100,
-  });
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+        const savedSettings = localStorage.getItem("geoFenceSettings");
+        if (savedSettings) {
+            try {
+                setGeoFenceSettings(JSON.parse(savedSettings));
+            } catch (e) {
+                // Ignore parsing errors
+            }
+        }
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
